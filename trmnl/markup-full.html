@@ -1,0 +1,124 @@
+<style>
+  .alw-grid {
+    display: flex;
+    height: 100%;
+    gap: 12px;
+    padding: 16px 16px 0 16px;
+    box-sizing: border-box;
+  }
+  .alw-kid {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    border: 2px solid #000;
+    border-radius: 8px;
+    padding: 14px 16px;
+    min-width: 0;
+  }
+  .alw-name {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  .alw-balance {
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .alw-balance .cur { font-size: 30px; vertical-align: top; line-height: 1.4; }
+  .alw-spark { margin-top: 12px; height: 44px; }
+  .alw-spark svg { width: 100%; height: 100%; display: block; }
+  .alw-txs { margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.4; }
+  .alw-txs li { display: flex; gap: 8px; white-space: nowrap; align-items: baseline; }
+  .alw-txs .date { font-variant-numeric: tabular-nums; width: 84px; flex-shrink: 0; }
+  .alw-txs .desc { flex: 1; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .alw-txs .amt { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 64px; text-align: right; flex-shrink: 0; }
+</style>
+
+<div class="screen">
+  <div class="view view--full">
+    <div class="layout">
+      <div class="alw-grid">
+        {% assign kids_len = data.size | minus: 1 %}
+        {% assign kids = data | slice: 1, kids_len %}
+        {% for row in kids %}
+          {% unless row[0] == blank %}
+
+          {% assign s0 = row[17] | plus: 0.0 %}
+          {% assign s1 = row[18] | plus: 0.0 %}
+          {% assign s2 = row[19] | plus: 0.0 %}
+          {% assign s3 = row[20] | plus: 0.0 %}
+          {% assign s4 = row[21] | plus: 0.0 %}
+          {% assign s5 = row[22] | plus: 0.0 %}
+          {% assign s6 = row[23] | plus: 0.0 %}
+          {% assign s7 = row[24] | plus: 0.0 %}
+          {% assign s8 = row[25] | plus: 0.0 %}
+          {% assign s9 = row[26] | plus: 0.0 %}
+
+          {% assign smin = s0 %}
+          {% if s1 < smin %}{% assign smin = s1 %}{% endif %}
+          {% if s2 < smin %}{% assign smin = s2 %}{% endif %}
+          {% if s3 < smin %}{% assign smin = s3 %}{% endif %}
+          {% if s4 < smin %}{% assign smin = s4 %}{% endif %}
+          {% if s5 < smin %}{% assign smin = s5 %}{% endif %}
+          {% if s6 < smin %}{% assign smin = s6 %}{% endif %}
+          {% if s7 < smin %}{% assign smin = s7 %}{% endif %}
+          {% if s8 < smin %}{% assign smin = s8 %}{% endif %}
+          {% if s9 < smin %}{% assign smin = s9 %}{% endif %}
+
+          {% assign smax = s0 %}
+          {% if s1 > smax %}{% assign smax = s1 %}{% endif %}
+          {% if s2 > smax %}{% assign smax = s2 %}{% endif %}
+          {% if s3 > smax %}{% assign smax = s3 %}{% endif %}
+          {% if s4 > smax %}{% assign smax = s4 %}{% endif %}
+          {% if s5 > smax %}{% assign smax = s5 %}{% endif %}
+          {% if s6 > smax %}{% assign smax = s6 %}{% endif %}
+          {% if s7 > smax %}{% assign smax = s7 %}{% endif %}
+          {% if s8 > smax %}{% assign smax = s8 %}{% endif %}
+          {% if s9 > smax %}{% assign smax = s9 %}{% endif %}
+
+          {% assign srange = smax | minus: smin %}
+          {% if srange == 0 %}{% assign srange = 1 %}{% endif %}
+
+          {% capture points %}{% for i in (17..26) %}{% assign vraw = row[i] %}{% assign v = vraw | plus: 0.0 %}{% assign x = forloop.index0 | times: 100 | divided_by: 9 %}{% assign delta = v | minus: smin %}{% assign yrel = delta | times: 36 | divided_by: srange %}{% assign y = 40 | minus: yrel %}{{ x }},{{ y }} {% endfor %}{% endcapture %}
+
+          <div class="alw-kid">
+            <div class="alw-name">{{ row[0] }}</div>
+            <div class="alw-balance"><span class="cur">$</span>{{ row[1] }}</div>
+            <div class="alw-spark">
+              <svg viewBox="0 0 100 44" preserveAspectRatio="none">
+                <polyline points="{{ points | strip }}" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+              </svg>
+            </div>
+            <ul class="alw-txs">
+              {% for k in (0..4) %}
+                {% assign di = k | times: 3 | plus: 2 %}
+                {% assign ni = k | times: 3 | plus: 3 %}
+                {% assign ai = k | times: 3 | plus: 4 %}
+                {% assign date = row[di] %}
+                {% assign desc = row[ni] %}
+                {% assign amt = row[ai] %}
+                {% if date != blank %}
+                  <li>
+                    <span class="date">{{ date }}</span>
+                    <span class="desc">{{ desc }}</span>
+                    <span class="amt">{% if amt contains "-" %}{% assign abs = amt | replace: "-", "" %}&#8722;${{ abs }}{% else %}+${{ amt }}{% endif %}</span>
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          </div>
+          {% endunless %}
+        {% endfor %}
+      </div>
+    </div>
+    <div class="title_bar">
+      <img class="image" src="https://usetrmnl.com/images/plugins/private-plugin.svg">
+      <span class="title">Allowances</span>
+    </div>
+  </div>
+</div>
